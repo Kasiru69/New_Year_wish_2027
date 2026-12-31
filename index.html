@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Happy New Year, Issheka Chan</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      color: #fff8f2;
+      background: #090b23;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    #game {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 530px;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 85%, #282044, #141632 43%, #090b23 82%);
+    }
+
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .top {
+      position: absolute;
+      top: 26px;
+      width: 100%;
+      padding: 0 12px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      color: #d2bbff;
+      font: 600 10px/1.4 system-ui, sans-serif;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 8px 0 5px;
+      font-size: clamp(29px, 6vw, 48px);
+      font-weight: 400;
+      text-shadow: 0 0 28px #d3a7ff70;
+    }
+
+    .top p { margin: 0; color: #e1d9f1; font: 13px system-ui, sans-serif; }
+
+    .moon {
+      position: absolute;
+      top: 20%;
+      right: 11%;
+      color: #ffe4a6;
+      font-size: 36px;
+      opacity: .7;
+      filter: drop-shadow(0 0 18px #ffe4a6);
+    }
+
+    .skyline {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 17%;
+      opacity: .88;
+      background: linear-gradient(0deg, #080a1d, #15132c);
+      clip-path: polygon(
+        0 36%,7% 36%,7% 55%,12% 55%,12% 20%,17% 20%,17% 60%,
+        24% 60%,24% 42%,31% 42%,31% 70%,40% 70%,40% 32%,46% 32%,
+        46% 54%,55% 54%,55% 20%,61% 20%,61% 61%,69% 61%,69% 38%,
+        77% 38%,77% 65%,83% 65%,83% 24%,89% 24%,89% 52%,95% 52%,
+        95% 34%,100% 34%,100% 100%,0 100%
+      );
+    }
+
+    .controls {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      width: min(690px, 94%);
+      text-align: center;
+      transform: translateX(-50%);
+    }
+
+    .hint {
+      margin-bottom: 9px;
+      color: #c1b3d8;
+      font: 10px system-ui, sans-serif;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .buttons { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; }
+
+    .cracker {
+      min-width: 99px;
+      padding: 9px 14px;
+      border: 1px solid #ffffff26;
+      border-radius: 15px;
+      color: #fff;
+      background: #ffffff0e;
+      box-shadow: 0 8px 28px #05061566;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: .2s transform, .2s background, .2s opacity;
+    }
+
+    .cracker:hover:not(:disabled) { transform: translateY(-3px); background: #ffffff1b; }
+    .cracker:disabled { opacity: .38; cursor: default; }
+    .cracker strong { display: block; font-size: 13px; font-weight: 500; }
+    .cracker small { color: #d1c4e4; font: 9px system-ui, sans-serif; }
+
+    .cracker[data-type="spark"] { border-color: #ffe9a866; }
+    .cracker[data-type="rose"] { border-color: #ff9fbd66; }
+    .cracker[data-type="heart"] { border-color: #ffacd466; }
+
+    .cracker.special {
+      border-color: #f4d28780;
+      background: linear-gradient(135deg, #ba7b3340, #f1cd6c18);
+      box-shadow: 0 0 28px #f1cd6c13;
+    }
+
+    .cracker.special strong { color: #ffe7a5; }
+
+    .status {
+      position: absolute;
+      bottom: 112px;
+      width: 100%;
+      color: #d9ceec;
+      text-align: center;
+      font: 12px system-ui, sans-serif;
+      opacity: 0;
+      transition: .2s;
+    }
+
+    .status.on { opacity: .85; }
+
+    .message {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      width: min(480px, 86%);
+      padding: 24px 22px;
+      border: 1px solid #f5d89c55;
+      border-radius: 22px;
+      text-align: center;
+      background: #101129bb;
+      box-shadow: 0 0 70px #bb8dff25;
+      backdrop-filter: blur(13px);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(.94);
+      transition: .55s ease;
+    }
+
+    .message.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+    .message .tag {
+      color: #f7d994;
+      font: 10px system-ui, sans-serif;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .message .words {
+      margin-top: 10px;
+      font-size: clamp(22px, 4.8vw, 34px);
+      line-height: 1.3;
+      text-wrap: balance;
+    }
+
+    .message .from { margin-top: 12px; color: #d0c5de; font: 12px system-ui, sans-serif; }
+
+    .rocket {
+      position: absolute;
+      z-index: 2;
+      font-size: 19px;
+      line-height: 1;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 0 9px currentColor);
+    }
+
+    @media (max-width: 420px) {
+      .cracker { min-width: 88px; padding: 8px 10px; }
+      .controls { bottom: 14px; }
+      .status { bottom: 122px; }
+      .top { top: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <canvas id="sky"></canvas>
+    <div class="moon">☾</div>
+
+    <header class="top">
+      <div class="eyebrow">✦ a little wish, just for you ✦</div>
+      <h1>Happy New Year 2027, Issheka Channnnn</h1>
+      <p>Pick a firecracker and send a wish into the sky</p>
+    </header>
+
+    <div class="skyline"></div>
+    <div id="status" class="status">A little wish is on its way…</div>
+
+    <div id="message" class="message">
+      <div class="tag">✦ for my strawberry ✦</div>
+      <div id="words" class="words"></div>
+      <div class="from">with love, your Kasiru chan ♡</div>
+    </div>
+
+    <div class="controls">
+      <div class="hint">Choose your firecracker</div>
+      <div class="buttons">
+        <button class="cracker" data-type="spark">
+          <strong>✨ Twinkle</strong><small>little sparkle</small>
+        </button>
+        <button class="cracker" data-type="rose">
+          <strong>🌹 Rose Pop</strong><small>blush &amp; bloom</small>
+        </button>
+        <button class="cracker" data-type="heart">
+          <strong>💖 Heartburst</strong><small>love in the sky</small>
+        </button>
+        <button class="cracker special" data-type="special">
+          <strong>✦ Isshu's Star ✦</strong><small>the special wish</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.querySelector("#sky");
+    const ctx = canvas.getContext("2d");
+    const game = document.querySelector("#game");
+    const buttons = [...document.querySelectorAll(".cracker")];
+    const statusText = document.querySelector("#status");
+    const messageBox = document.querySelector("#message");
+    const messageText = document.querySelector("#words");
+
+    let width, height, pixelRatio;
+    let particles = [];
+    let stars = [];
+    let fallingStars = [];
+    let nextFallingStarAt = 0;
+    let uiBusy = false;
+
+    const colors = {
+      spark: ["#fff1a8", "#ffe8fa", "#baf6ff"],
+      rose: ["#ff9eb5", "#ffd1df", "#ffeaaa"],
+      heart: ["#ffb0d2", "#e8b3ff", "#fff0bd"],
+      special: ["#ffe8a0", "#fff8dd", "#d8b1ff", "#ffc7e8"]
+    };
+
+    function resize() {
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      width = game.clientWidth;
+      height = game.clientHeight;
+
+      canvas.width = width * pixelRatio;
+      canvas.height = height * pixelRatio;
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+      stars = Array.from({ length: 85 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height * .78,
+        radius: Math.random() * 1.25 + .25,
+        alpha: Math.random() * .65 + .2,
+        phase: Math.random() * 6
+      }));
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+
+    function drawStar(x, y, radius) {
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 ? radius * .4 : radius;
+        const angle = -Math.PI / 2 + i * Math.PI / 5;
+        const px = x + Math.cos(angle) * r;
+        const py = y + Math.sin(angle) * r;
+
+        if (i) ctx.lineTo(px, py);
+        else ctx.moveTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    function drawFrame(time) {
+      ctx.clearRect(0, 0, width, height);
+
+      // Twinkling background stars.
+      for (const star of stars) {
+        ctx.globalAlpha = star.alpha * (.72 + .28 * Math.sin(time * .001 + star.phase));
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Spawn meteors at random intervals.
+      if (time >= nextFallingStarAt) {
+        const speed = 2 + Math.random() * 2;
+
+        fallingStars.push({
+          x: Math.random() * width * .8 + width * .1,
+          y: Math.random() * height * .42,
+          vx: speed * .55,
+          vy: speed * .85,
+          life: 42 + Math.random() * 24
+        });
+
+        nextFallingStarAt = time + 900 + Math.random() * 2400;
+      }
+
+      // Draw the falling stars behind the fireworks.
+      for (let i = fallingStars.length - 1; i >= 0; i--) {
+        const star = fallingStars[i];
+
+        star.x += star.vx;
+        star.y += star.vy;
+        star.life--;
+
+        const tailX = star.x - star.vx * 12;
+        const tailY = star.y - star.vy * 12;
+        const trail = ctx.createLinearGradient(tailX, tailY, star.x, star.y);
+
+        trail.addColorStop(0, "rgba(255,228,166,0)");
+        trail.addColorStop(1, "rgba(255,250,230,.9)");
+
+        ctx.globalAlpha = Math.min(1, star.life / 12);
+        ctx.strokeStyle = trail;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(star.x, star.y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff9d6";
+        ctx.shadowColor = "#ffe7a1";
+        ctx.shadowBlur = 9;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (star.life <= 0) fallingStars.splice(i, 1);
+      }
+
+      // Draw firecracker trails and bursts.
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity ?? .025;
+        p.life -= p.decay ?? .014;
+
+        if (p.kind === "smoke") {
+          p.size += .12;
+          ctx.globalAlpha = Math.max(0, p.life * .24);
+
+          const gradient = ctx.createRadialGradient(
+            p.x, p.y, 1, p.x, p.y, p.size
+          );
+          gradient.addColorStop(0, p.color);
+          gradient.addColorStop(1, "transparent");
+
+          ctx.fillStyle = gradient;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = p.kind === "star" ? 9 : 5;
+          ctx.beginPath();
+
+          if (p.kind === "heart") {
+            const s = p.size;
+            ctx.moveTo(p.x, p.y + s * .35);
+            ctx.bezierCurveTo(
+              p.x - s * 1.2, p.y - s * .35,
+              p.x - s * .5, p.y - s * 1.25,
+              p.x, p.y - s * .45
+            );
+            ctx.bezierCurveTo(
+              p.x + s * .5, p.y - s * 1.25,
+              p.x + s * 1.2, p.y - s * .35,
+              p.x, p.y + s * .35
+            );
+          } else if (p.kind === "star") {
+            drawStar(p.x, p.y, p.size);
+          } else {
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          }
+
+          ctx.fill();
+        }
+
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(drawFrame);
+    }
+
+    requestAnimationFrame(drawFrame);
+
+    function addTrail(x, y, type) {
+      if (type === "spark") {
+        for (let i = 0; i < 3; i++) {
+          particles.push({
+            x: x + (Math.random() - .5) * 10,
+            y: y + Math.random() * 10,
+            vx: (Math.random() - .5) * 1.3,
+            vy: Math.random() * 1.2 + .5,
+            size: Math.random() * 2 + 1,
+            color: colors.spark[i],
+            life: .7,
+            decay: .035,
+            kind: "star"
+          });
+        }
+      } else if (type === "rose") {
+        for (let i = 0; i < 2; i++) {
+          particles.push({
+            x: x + (Math.random() - .5) * 9,
+            y: y + 8,
+            vx: (Math.random() - .5) * .4,
+            vy: Math.random() * .6 + .2,
+            size: 7 + Math.random() * 6,
+            color: "rgba(255,139,184,.62)",
+            life: .72,
+            decay: .018,
+            gravity: -.012,
+            kind: "smoke"
+          });
+        }
+      } else if (type === "heart") {
+        particles.push({
+          x: x + (Math.random() - .5) * 11,
+          y: y + 7,
+          vx: (Math.random() - .5) * .45,
+          vy: .55,
+          size: 4 + Math.random() * 2,
+          color: Math.random() < .5 ? "#ff9dc8" : "#ffc3de",
+          life: .72,
+          decay: .025,
+          gravity: -.008,
+          kind: "heart"
+        });
+      } else {
+        particles.push({
+          x: x + (Math.random() - .5) * 11,
+          y: y + 8,
+          vx: (Math.random() - .5) * 1.2,
+          vy: Math.random() * .7 + .4,
+          size: 2 + Math.random() * 3,
+          color: colors.special[Math.floor(Math.random() * colors.special.length)],
+          life: .9,
+          decay: .022,
+          kind: "star"
+        });
+      }
+    }
+
+    function addBurst(x, y, type) {
+      if (type === "rose") {
+        for (let i = 0; i < 32; i++) {
+          particles.push({
+            x: x + (Math.random() - .5) * 26,
+            y: y + (Math.random() - .5) * 14,
+            vx: (Math.random() - .5) * 1.5,
+            vy: (Math.random() - .5) * 1.5 - .35,
+            size: 10 + Math.random() * 16,
+            color: [
+              "rgba(255,104,164,.72)",
+              "rgba(255,158,195,.62)",
+              "rgba(255,203,220,.5)"
+            ][i % 3],
+            life: 1.15,
+            decay: .012,
+            gravity: -.008,
+            kind: "smoke"
+          });
+        }
+        return;
+      }
+
+      if (type === "heart") {
+        for (let i = 0; i < 24; i++) {
+          const angle = i / 24 * Math.PI * 2;
+          const speed = 1 + Math.random() * 1.7;
+
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 5 + Math.random() * 2,
+            color: ["#ff8dbd", "#ffc4dc", "#f5b2ff"][i % 3],
+            life: 1.12,
+            decay: .012,
+            gravity: .008,
+            kind: "heart"
+          });
+        }
+        return;
+      }
+
+      const count = type === "special" ? 105 : 52;
+
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = type === "special"
+          ? 2 + Math.random() * 4
+          : .4 + Math.random() * 4;
+
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 2 + Math.random() * 3,
+          color: colors[type][Math.floor(Math.random() * colors[type].length)],
+          life: 1,
+          decay: .012,
+          kind: "star"
+        });
+      }
+
+      if (type === "special") {
+        for (let ring = 0; ring < 3; ring++) {
+          for (let i = 0; i < 32; i++) {
+            const angle = i / 32 * Math.PI * 2;
+            const speed = 1.5 + ring * 1.1;
+
+            particles.push({
+              x, y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              size: 3 + Math.random() * 3,
+              color: colors.special[Math.floor(Math.random() * colors.special.length)],
+              life: 1.25,
+              decay: .009,
+              gravity: .012,
+              kind: "star"
+            });
+          }
+        }
+      }
+    }
+
+    function playSound(type, flightMs) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        const audio = playSound.audio || (playSound.audio = new AudioContextClass());
+        if (audio.state === "suspended") audio.resume();
+
+        const now = audio.currentTime;
+        const flightSeconds = flightMs / 1000;
+        const isSpecial = type === "special";
+
+        function noise(at, duration, volume, cutoff, filterType = "lowpass") {
+          const length = Math.max(1, Math.floor(audio.sampleRate * duration));
+          const buffer = audio.createBuffer(1, length, audio.sampleRate);
+          const data = buffer.getChannelData(0);
+
+          for (let i = 0; i < length; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+          }
+
+          const source = audio.createBufferSource();
+          const filter = audio.createBiquadFilter();
+          const gain = audio.createGain();
+
+          source.buffer = buffer;
+          filter.type = filterType;
+          filter.frequency.setValueAtTime(cutoff, at);
+          gain.gain.setValueAtTime(.0001, at);
+          gain.gain.exponentialRampToValueAtTime(volume, at + .012);
+          gain.gain.exponentialRampToValueAtTime(.0001, at + duration);
+
+          source.connect(filter);
+          filter.connect(gain);
+          gain.connect(audio.destination);
+          source.start(at);
+          source.stop(at + duration);
+        }
+
+        function pop(at, heavy) {
+          const oscillator = audio.createOscillator();
+          const gain = audio.createGain();
+
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(heavy ? 105 : 185, at);
+          oscillator.frequency.exponentialRampToValueAtTime(42, at + .18);
+          gain.gain.setValueAtTime(.0001, at);
+          gain.gain.exponentialRampToValueAtTime(heavy ? .38 : .2, at + .008);
+          gain.gain.exponentialRampToValueAtTime(.0001, at + .22);
+
+          oscillator.connect(gain);
+          gain.connect(audio.destination);
+          oscillator.start(at);
+          oscillator.stop(at + .23);
+
+          noise(at, .16, heavy ? .31 : .2, heavy ? 1100 : 2600, heavy ? "lowpass" : "highpass");
+        }
+
+        // Fuse hiss and rising whistle.
+        noise(now, .3, .09, type === "rose" ? 950 : 1700, "bandpass");
+
+        const whistle = audio.createOscillator();
+        const whistleGain = audio.createGain();
+
+        whistle.type = "sine";
+        whistle.frequency.setValueAtTime(isSpecial ? 360 : 480, now);
+        whistle.frequency.exponentialRampToValueAtTime(
+          isSpecial ? 1450 : 1050,
+          now + flightSeconds * .78
+        );
+
+        whistleGain.gain.setValueAtTime(.0001, now);
+        whistleGain.gain.exponentialRampToValueAtTime(isSpecial ? .065 : .035, now + .18);
+        whistleGain.gain.exponentialRampToValueAtTime(.0001, now + flightSeconds * .84);
+
+        whistle.connect(whistleGain);
+        whistleGain.connect(audio.destination);
+        whistle.start(now);
+        whistle.stop(now + flightSeconds * .86);
+
+        // Pop and crackle, with a different burst for each cracker.
+        const burstAt = now + flightSeconds * .8;
+
+        if (type === "rose") {
+          noise(burstAt, .26, .16, 700, "lowpass");
+          pop(burstAt + .03, false);
+          for (let i = 0; i < 5; i++) {
+            noise(burstAt + .1 + i * .075, .09, .045, 1300, "bandpass");
+          }
+        } else if (type === "heart") {
+          pop(burstAt, true);
+          for (let i = 0; i < 7; i++) {
+            noise(burstAt + .08 + i * .065, .07, .08, 2200, "highpass");
+          }
+        } else if (isSpecial) {
+          pop(burstAt, true);
+          noise(burstAt + .11, .48, .18, 3300, "highpass");
+          for (let i = 0; i < 20; i++) {
+            noise(
+              burstAt + .12 + i * .045,
+              .055,
+              .055,
+              2600 + Math.random() * 2400,
+              "highpass"
+            );
+          }
+        } else {
+          pop(burstAt, false);
+          for (let i = 0; i < 9; i++) {
+            noise(
+              burstAt + .07 + i * .052,
+              .05,
+              .07,
+              2600 + Math.random() * 2100,
+              "highpass"
+            );
+          }
+        }
+      } catch (error) {
+        console.warn("Sound is unavailable in this browser.", error);
+      }
+    }
+
+    function unlockButtonsAfter(remainingMs) {
+      uiBusy = true;
+      buttons.forEach(button => button.disabled = true);
+      statusText.textContent = "A little wish is on its way…";
+      statusText.classList.add("on");
+
+      setTimeout(() => {
+        uiBusy = false;
+        buttons.forEach(button => button.disabled = false);
+        statusText.classList.remove("on");
+      }, remainingMs);
+    }
+
+    // Restore the lock if the page is refreshed during a firework.
+    fetch("/api/state")
+      .then(response => response.json())
+      .then(state => {
+        if (state.remaining_ms > 0) {
+          unlockButtonsAfter(state.remaining_ms);
+        }
+      })
+      .catch(() => {});
+
+    async function launch(requestedType) {
+      if (uiBusy) return;
+
+      uiBusy = true;
+      buttons.forEach(button => button.disabled = true);
+      statusText.textContent = "A little wish is on its way…";
+      statusText.classList.add("on");
+      messageBox.classList.remove("show");
+
+      try {
+        const response = await fetch("/api/launch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: requestedType })
+        });
+
+        const result = await response.json();
+
+        if (response.status === 409) {
+          unlockButtonsAfter(result.retry_after_ms);
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(result.error || "Could not launch");
+        }
+
+        // Python chooses the firecracker type, message, height and flight time.
+        const type = result.type;
+        const x = width * (.38 + Math.random() * .24);
+        const startY = height - 115;
+        const targetY = height * result.height;
+        const icons = { spark: "✦", rose: "✿", heart: "♥", special: "✧" };
+
+        const rocket = document.createElement("div");
+        rocket.className = "rocket " + type;
+        rocket.textContent = icons[type];
+        rocket.style.left = x + "px";
+        rocket.style.top = startY + "px";
+        rocket.style.color = colors[type][0];
+        game.appendChild(rocket);
+
+        playSound(type, result.flight_ms);
+
+        const start = performance.now();
+        const duration = result.flight_ms;
+
+        function animate(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 2.2);
+          const y = startY + (targetY - startY) * eased;
+
+          rocket.style.top = y + "px";
+          addTrail(x, y, type);
+
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+            return;
+          }
+
+          rocket.remove();
+          addBurst(x, targetY, type);
+          statusText.classList.remove("on");
+          messageText.textContent = result.message;
+          messageBox.classList.add("show");
+
+          setTimeout(() => {
+            messageBox.classList.remove("show");
+            uiBusy = false;
+            buttons.forEach(button => button.disabled = false);
+          }, 2900);
+        }
+
+        requestAnimationFrame(animate);
+      } catch (error) {
+        console.error(error);
+        statusText.textContent = "Start the Python server, then try again.";
+
+        setTimeout(() => {
+          uiBusy = false;
+          buttons.forEach(button => button.disabled = false);
+          statusText.classList.remove("on");
+        }, 2200);
+      }
+    }
+
+    buttons.forEach(button => {
+      button.addEventListener("click", () => launch(button.dataset.type));
+    });
+  </script>
+</body>
+</html>
